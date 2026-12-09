@@ -27,6 +27,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest().body(Result.fail(400, exception.getMessage()));
     }
 
+    @ExceptionHandler(AiUpstreamException.class)
+    public ResponseEntity<Result<Void>> aiUpstream(AiUpstreamException exception) {
+        return ResponseEntity.status(exception.getStatus())
+                .body(Result.fail(exception.getStatus().value(), exception.getMessage()));
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException exception, HttpHeaders headers,

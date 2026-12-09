@@ -5,3 +5,4 @@
 .env
 .env.*
 .agent_tmp/
+application-local.properties
