@@ -21,5 +21,13 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/ai/articles/summarize")
                 .allowedOrigins(FRONTEND_ORIGIN)
                 .allowedMethods("POST");
+
+        registry.addMapping("/experiences")
+                .allowedOrigins(FRONTEND_ORIGIN)
+                .allowedMethods("GET", "POST");
+
+        registry.addMapping("/experiences/{id}")
+                .allowedOrigins(FRONTEND_ORIGIN)
+                .allowedMethods("GET", "PUT", "DELETE");
     }
 }

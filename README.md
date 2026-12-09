@@ -1,10 +1,10 @@
 # MyBlog
 
-一个用 Vue、Spring Boot 和 MySQL 写的课程博客。可以浏览、发表、编辑和删除文章，也有个人资料、留言和可选的 AI 摘要。
+一个用 Vue、Spring Boot 和 MySQL 写的课程博客。可以浏览和管理文章、查看个人资料和留言，也能在「岁月足迹」按年记录经历。
 
 ## 本地启动
 
-1. 启动 MySQL，首次运行时执行 [建表脚本](sql/schema.sql)。
+1. 启动 MySQL，在新环境或升级「岁月足迹」时执行 [建表脚本](sql/schema.sql)。使用自定义库时，在该库执行需要的 `CREATE TABLE` 语句。
 2. 用 IntelliJ IDEA 打开 [pom.xml](pom.xml)，选择 JDK 17 或更高版本。在运行配置里设置 `MYBLOG_DB_USERNAME` 和 `MYBLOG_DB_PASSWORD`，运行 `com.myblog.MyBlogApplication`。后端默认连接 `localhost:3306/myblog`，可用 `MYBLOG_DB_URL` 覆盖。
 3. 在课程工作区的 `myblog-face` 目录执行以下命令，再打开 [本地博客](http://localhost:5173)。
 

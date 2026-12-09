@@ -98,6 +98,6 @@ mvn test
 mvn -Pmysql-it verify
 ```
 
-集成测试使用 `MYBLOG_TEST_DB_URL`、`MYBLOG_TEST_DB_USERNAME`、`MYBLOG_TEST_DB_PASSWORD`，缺失时失败，不回退开发库。请在一个新建的专用测试库中只执行 `schema.sql` 的两段 CREATE TABLE（不要执行其中指向开发库的 CREATE DATABASE / USE）。测试通过事务回滚数据；MySQL 自增序列的消耗不会回滚。测试覆盖数据库直插、真实分页、文章生命周期和留言连续性，不能替代跨进程重启实验。
+集成测试使用 `MYBLOG_TEST_DB_URL`、`MYBLOG_TEST_DB_USERNAME`、`MYBLOG_TEST_DB_PASSWORD`。在独立测试库中执行 `schema.sql` 的三条 `CREATE TABLE`。测试通过事务回滚数据，自增 ID 仍会消耗。覆盖数据库直插、分页、文章和经历的增删改查、经历年份排序及留言连续性。跨进程重启另做手动验收。
 
 所有自动检查的源码均已准备，但未经编译或执行；在实际通过之前，不在确认表勾选达标。
