@@ -6,10 +6,11 @@
 
 1. 启动 MySQL，在新环境或升级「岁月足迹」时执行 [建表脚本](sql/schema.sql)。使用自定义库时，在该库执行需要的 `CREATE TABLE` 语句。
 2. 用 IntelliJ IDEA 打开 [pom.xml](pom.xml)，选择 JDK 17 或更高版本。在运行配置里设置 `MYBLOG_DB_USERNAME` 和 `MYBLOG_DB_PASSWORD`，运行 `com.myblog.MyBlogApplication`。后端默认连接 `localhost:3306/myblog`，可用 `MYBLOG_DB_URL` 覆盖。
-3. 在课程工作区的 `myblog-face` 目录执行以下命令，再打开 [本地博客](http://localhost:5173)。
+3. 在仓库根目录执行以下命令，再打开 [本地博客](http://localhost:5173)。
 
 ```powershell
-npm.cmd install
+Set-Location -LiteralPath '.\myblog-face'
+npm.cmd ci
 npm.cmd run dev
 ```
 

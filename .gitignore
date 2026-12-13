@@ -6,3 +6,6 @@
 .env.*
 .agent_tmp/
 application-local.properties
+/myblog-face/node_modules/
+/myblog-face/dist/
+/myblog-face/**/*.local
