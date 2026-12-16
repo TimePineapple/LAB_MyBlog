@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 const palette = [
   '#9daea3', '#b1a3b4', '#a1afc2', '#bea89d', '#97aab0',
@@ -57,6 +57,22 @@ export function articleDate(value) {
 
 export function articleTitleTransition(id) {
   return /^\d+$/.test(String(id)) ? `article-title-${id}` : undefined
+}
+
+export function followArticleLink(event, navigate, { animate, prepare } = {}) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+    || event.altKey || event.shiftKey || event.currentTarget?.target === '_blank') return
+
+  prepare?.()
+  if (!animate || typeof document.startViewTransition !== 'function') return navigate(event)
+
+  event.preventDefault()
+  // The route must change after the browser captures the outgoing title.
+  const transition = document.startViewTransition(async () => {
+    await navigate()
+    await nextTick()
+  })
+  return transition.finished
 }
 
 export function useReducedMotion() {

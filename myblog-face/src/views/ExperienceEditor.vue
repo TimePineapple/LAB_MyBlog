@@ -2,6 +2,7 @@
 import { inject, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { createExperience, getExperience, updateExperience } from '../api/experiences.js'
+import ApplePicker from '../components/ApplePicker.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -11,6 +12,7 @@ const id = route.params.id
 const draft = reactive({ year: new Date().getFullYear(), title: '', category: '', description: '' })
 const loading = ref(editing)
 const saving = ref(false)
+const categoryOptions = ['项目', '学习', '活动', '竞赛', '成就'].map(label => ({ value: label, label }))
 const loadError = ref('')
 const saveError = ref('')
 
@@ -72,15 +74,11 @@ async function save() {
           <input id="experience-year" v-model.number="draft.year" type="number" min="1" max="9999" step="1" required :readonly="saving">
         </div>
         <div>
-          <label for="experience-category">类别</label>
-          <input id="experience-category" v-model="draft.category" list="experience-categories" maxlength="60" required :readonly="saving">
-          <datalist id="experience-categories">
-            <option value="项目"></option>
-            <option value="学习"></option>
-            <option value="活动"></option>
-            <option value="竞赛"></option>
-            <option value="成就"></option>
-          </datalist>
+          <label id="experience-category-label" for="experience-category">类别</label>
+          <ApplePicker
+            id="experience-category" v-model="draft.category" :options="categoryOptions"
+            editable required :maxlength="60" :readonly="saving"
+          />
         </div>
       </div>
       <label for="experience-title">标题</label>

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
-  articleCoverColor, articleCoverUrl, articleDate, articleTitleTransition, coverArticle, useReducedMotion,
+  articleCoverColor, articleCoverUrl, articleDate, articleTitleTransition, coverArticle, followArticleLink, useReducedMotion,
 } from '../articlePresentation.js'
 
 const props = defineProps({
@@ -60,57 +60,54 @@ function markOutgoingText(element) {
   element.setAttribute('aria-hidden', 'true')
 }
 
-function openArticle(event) {
-  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-    coverArticle.value = article.value
-  }
+function openArticle(event, navigate) {
+  return followArticleLink(event, navigate, {
+    animate: !reducedMotion.value,
+    prepare: () => { coverArticle.value = article.value },
+  })
 }
 </script>
 
 <template>
   <section v-if="article" class="featured" aria-label="文章封面" aria-roledescription="轮播" @keydown="navigateByKey">
-    <RouterLink
-      class="cover-link"
-      :to="{ name: 'article-detail', params: { id: article.id } }"
-      :view-transition="!reducedMotion"
-      :aria-label="article.title"
-      @click="openArticle"
-    >
-      <Transition name="cover-fade" :css="!reducedMotion">
-        <div
-          :key="coverKey"
-          class="cover-art"
-          aria-hidden="true"
-          :style="{ backgroundColor: articleCoverColor(article.id) }"
-        >
-          <img
-            v-if="coverUrl"
-            class="custom-cover"
-            :data-article-id="article.id"
-            :src="coverUrl"
-            alt=""
-            decoding="async"
-            referrerpolicy="no-referrer"
-            @load="showPhoto"
-            @error="hidePhoto"
+    <RouterLink v-slot="{ href, navigate }" custom :to="{ name: 'article-detail', params: { id: article.id } }">
+      <a class="cover-link" :href="href" :aria-label="article.title" @click="openArticle($event, navigate)">
+        <Transition name="cover-fade" :css="!reducedMotion">
+          <div
+            :key="coverKey"
+            class="cover-art"
+            aria-hidden="true"
+            :style="{ backgroundColor: articleCoverColor(article.id) }"
           >
+            <img
+              v-if="coverUrl"
+              class="custom-cover"
+              :data-article-id="article.id"
+              :src="coverUrl"
+              alt=""
+              decoding="async"
+              referrerpolicy="no-referrer"
+              @load="showPhoto"
+              @error="hidePhoto"
+            >
+          </div>
+        </Transition>
+        <div id="featured-caption" class="cover-copy">
+          <div class="cover-caption-stack">
+            <Transition name="cover-text" :css="!reducedMotion" @before-leave="markOutgoingText">
+              <div :key="article.id" class="cover-text" :data-image-cover="hasPhoto ? '' : null">
+                <h2 :style="{ viewTransitionName: articleTitleTransition(article.id) }">{{ article.title }}</h2>
+                <p v-if="articleDate(article.createdAt)" class="meta">
+                  <time :datetime="article.createdAt">{{ articleDate(article.createdAt) }}</time>
+                </p>
+              </div>
+            </Transition>
+          </div>
         </div>
-      </Transition>
-      <div id="featured-caption" class="cover-copy">
-        <div class="cover-caption-stack">
-          <Transition name="cover-text" :css="!reducedMotion" @before-leave="markOutgoingText">
-            <div :key="article.id" class="cover-text" :data-image-cover="hasPhoto ? '' : null">
-              <h2 :style="{ viewTransitionName: articleTitleTransition(article.id) }">{{ article.title }}</h2>
-              <p v-if="articleDate(article.createdAt)" class="meta">
-                <time :datetime="article.createdAt">{{ articleDate(article.createdAt) }}</time>
-              </p>
-            </div>
-          </Transition>
-        </div>
-      </div>
-      <span class="cover-arrow" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-      </span>
+        <span class="cover-arrow" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </span>
+      </a>
     </RouterLink>
 
     <div v-if="articles.length > 1" class="carousel-controls">

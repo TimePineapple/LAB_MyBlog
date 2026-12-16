@@ -1,11 +1,17 @@
 <script setup>
 import { nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import ApplePicker from './components/ApplePicker.vue'
 
 const route = useRoute()
 const main = ref(null)
 const notice = ref('')
 const appearance = ref('system')
+const appearanceOptions = [
+  { value: 'system', label: '跟随系统' },
+  { value: 'light', label: '浅色' },
+  { value: 'dark', label: '深色' },
+]
 let noticeTimer
 
 function showNotice(message) {
@@ -58,14 +64,10 @@ onBeforeUnmount(() => clearTimeout(noticeTimer))
     <RouterView :key="route.path" />
   </main>
   <footer class="frame page-footer">
-    <label class="appearance meta" for="appearance">
-      外观
-      <select id="appearance" v-model="appearance">
-        <option value="system">跟随系统</option>
-        <option value="light">浅色</option>
-        <option value="dark">深色</option>
-      </select>
-    </label>
+    <div class="appearance">
+      <label id="appearance-label" class="meta" for="appearance">外观</label>
+      <ApplePicker id="appearance" v-model="appearance" :options="appearanceOptions" />
+    </div>
   </footer>
   <div role="status"><p v-if="notice" class="notice">{{ notice }}</p></div>
 </template>
