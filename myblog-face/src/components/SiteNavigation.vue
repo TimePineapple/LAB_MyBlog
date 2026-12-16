@@ -217,6 +217,7 @@ function blockDragClick(event) {
   border-radius: var(--pill);
   background: var(--fill);
   touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 .site-nav a {
@@ -232,7 +233,6 @@ function blockDragClick(event) {
   font-weight: 600;
 }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--label); }
-.site-nav a:active { background: color-mix(in srgb, var(--label) 8%, transparent); }
 .site-nav a[aria-current] { cursor: grab; }
 .site-nav[data-dragging], .site-nav[data-dragging] a { cursor: grabbing; }
 .nav-thumb {
