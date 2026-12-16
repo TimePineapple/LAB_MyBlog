@@ -195,7 +195,7 @@ onBeforeUnmount(() => {
 
     <Teleport to="body">
       <ul
-        v-if="expanded" :id="menuId" ref="popup" class="picker-menu" :class="{ 'opens-up': opensUp }"
+        v-if="expanded" :id="menuId" ref="popup" class="picker-menu glass-surface" :class="{ 'opens-up': opensUp }"
         role="listbox" :aria-labelledby="labelId" :style="position"
       >
         <li
@@ -256,9 +256,7 @@ onBeforeUnmount(() => {
   list-style: none;
   border: 1px solid var(--rule);
   border-radius: 16px;
-  background: var(--surface);
   color: var(--label);
-  box-shadow: 0 5px 18px light-dark(rgb(0 0 0 / .13), rgb(0 0 0 / .46));
   transform-origin: top left;
   animation: picker-appear 210ms var(--cover-ease) both;
 }
@@ -282,12 +280,6 @@ onBeforeUnmount(() => {
 @keyframes picker-appear {
   from { opacity: 0; transform: scale(.97); }
   to { opacity: 1; transform: scale(1); }
-}
-@supports (backdrop-filter: blur(20px)) {
-  .picker-menu { background: light-dark(rgb(255 255 255 / .92), rgb(36 36 39 / .94)); backdrop-filter: saturate(160%) blur(20px); }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .picker-menu { background: var(--surface); backdrop-filter: none; }
 }
 @media (forced-colors: active) {
   .picker-menu li.is-active { outline: 1px solid Highlight; }

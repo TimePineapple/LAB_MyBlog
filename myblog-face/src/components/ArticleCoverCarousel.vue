@@ -104,7 +104,7 @@ function openArticle(event, navigate) {
             </Transition>
           </div>
         </div>
-        <span class="cover-arrow" aria-hidden="true">
+        <span class="cover-arrow glass-surface" :data-image-cover="hasPhoto ? '' : null" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </span>
       </a>

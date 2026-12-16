@@ -23,7 +23,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog ref="dialog" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-description" @close="close">
+  <dialog ref="dialog" class="glass-surface" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-description" @close="close">
     <h2 id="delete-heading">{{ pending?.title }}</h2>
     <p id="delete-description">{{ pending?.description }}</p>
     <form method="dialog" class="action-row">
