@@ -57,10 +57,6 @@ onBeforeUnmount(() => {
           <span class="brand-mark" aria-hidden="true">M</span>MyBlog
         </RouterLink>
         <SiteNavigation />
-        <RouterLink class="button primary" :to="{ name: 'article-create' }">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 4 4M5 19l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L10 18z"/></svg>
-          写文章
-        </RouterLink>
       </div>
     </header>
 
