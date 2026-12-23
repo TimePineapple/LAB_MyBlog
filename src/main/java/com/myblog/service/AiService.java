@@ -58,13 +58,50 @@ public class AiService {
     }
 
     public String summarize(long articleId, boolean shortSummary) {
-        List<Map<String, String>> messages = summaryMessages(articleId, shortSummary);
-        URI endpoint = completionEndpoint();
-        Map<String, Object> request = Map.of("model", properties.model(), "messages", messages);
+        return complete(summaryMessages(articleId, shortSummary), "模型服务未返回有效摘要。");
+    }
 
-        JsonNode response;
+    String complete(List<Map<String, String>> messages, String emptyMessage) {
+        JsonNode response = postModel(completionEndpoint(), Map.of("model", properties.model(), "messages", messages));
+        JsonNode content = response == null ? null : response.path("choices").path(0).path("message").path("content");
+        if (content == null || !content.isTextual() || content.textValue().isBlank()) {
+            throw new AiUpstreamException(HttpStatus.BAD_GATEWAY, emptyMessage);
+        }
+        return content.textValue().strip();
+    }
+
+    double[] embed(String text) {
+        if (!StringUtils.hasText(properties.embeddingModel())) {
+            throw new AiUpstreamException(HttpStatus.SERVICE_UNAVAILABLE, "后端尚未配置向量模型。");
+        }
+        JsonNode response = postModel(modelEndpoint("/embeddings"),
+                Map.of("model", properties.embeddingModel(), "input", text));
+        JsonNode values = response == null ? null : response.path("data").path(0).path("embedding");
+        if (values == null || !values.isArray() || values.isEmpty()) {
+            throw new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务未返回向量。");
+        }
+        double[] vector = new double[values.size()];
+        double norm = 0;
+        for (int i = 0; i < vector.length; i++) {
+            JsonNode value = values.get(i);
+            if (!value.isNumber() || !Double.isFinite(value.doubleValue())) {
+                throw new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务返回了无效向量。");
+            }
+            vector[i] = value.doubleValue();
+            norm = Math.hypot(norm, vector[i]);
+        }
+        if (norm == 0 || !Double.isFinite(norm)) {
+            throw new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务返回了无效向量。");
+        }
+        for (int i = 0; i < vector.length; i++) {
+            vector[i] /= norm;
+        }
+        return vector;
+    }
+
+    private JsonNode postModel(URI endpoint, Map<String, Object> request) {
         try {
-            response = client.post().uri(endpoint)
+            return client.post().uri(endpoint)
                     .contentType(MediaType.APPLICATION_JSON)
                     .headers(headers -> headers.setBearerAuth(properties.apiKey()))
                     .body(request)
@@ -83,12 +120,6 @@ public class AiService {
         } catch (IllegalArgumentException exception) {
             throw new AiUpstreamException(HttpStatus.SERVICE_UNAVAILABLE, "后端模型服务配置无效。");
         }
-
-        JsonNode summary = response == null ? null : response.path("choices").path(0).path("message").path("content");
-        if (summary == null || !summary.isTextual() || summary.textValue().isBlank()) {
-            throw new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务未返回有效摘要。");
-        }
-        return summary.textValue().strip();
     }
 
     public void streamSummary(long articleId, boolean shortSummary, Consumer<String> onText) {
@@ -202,13 +233,18 @@ public class AiService {
     }
 
     private URI completionEndpoint() {
-        if (!StringUtils.hasText(properties.baseUrl()) || !StringUtils.hasText(properties.apiKey())
-                || !StringUtils.hasText(properties.model())) {
+        if (!StringUtils.hasText(properties.model())) {
             throw new AiUpstreamException(HttpStatus.SERVICE_UNAVAILABLE, "后端尚未配置模型服务。");
         }
+        return modelEndpoint("/chat/completions");
+    }
 
+    private URI modelEndpoint(String path) {
+        if (!StringUtils.hasText(properties.baseUrl()) || !StringUtils.hasText(properties.apiKey())) {
+            throw new AiUpstreamException(HttpStatus.SERVICE_UNAVAILABLE, "后端尚未配置模型服务。");
+        }
         try {
-            URI endpoint = URI.create(properties.baseUrl().strip().replaceAll("/+$", "") + "/chat/completions");
+            URI endpoint = URI.create(properties.baseUrl().strip().replaceAll("/+$", "") + path);
             if (endpoint.getHost() != null && endpoint.getRawQuery() == null
                     && endpoint.getRawFragment() == null && endpoint.getRawUserInfo() == null
                     && ("https".equalsIgnoreCase(endpoint.getScheme()) || "http".equalsIgnoreCase(endpoint.getScheme()))) {
@@ -224,7 +260,7 @@ public class AiService {
         return switch (status) {
             case 401, 403 -> new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务鉴权失败，请检查后端配置。");
             case 429 -> new AiUpstreamException(HttpStatus.SERVICE_UNAVAILABLE, "模型服务请求过多，请稍后重试。");
-            default -> new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务暂时无法生成摘要。");
+            default -> new AiUpstreamException(HttpStatus.BAD_GATEWAY, "模型服务暂时无法完成请求。");
         };
     }
 }

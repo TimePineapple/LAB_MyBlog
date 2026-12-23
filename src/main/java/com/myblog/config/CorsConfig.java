@@ -30,6 +30,10 @@ public class CorsConfig implements WebMvcConfigurer {
                 .allowedOrigins(FRONTEND_ORIGIN)
                 .allowedMethods("POST");
 
+        registry.addMapping("/ai/rag/ask")
+                .allowedOrigins(FRONTEND_ORIGIN)
+                .allowedMethods("POST");
+
         registry.addMapping("/experiences")
                 .allowedOrigins(FRONTEND_ORIGIN)
                 .allowedMethods("GET", "POST");

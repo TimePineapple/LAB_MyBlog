@@ -247,6 +247,7 @@ dialog[open] { animation: confirmation-arrival 250ms var(--navigation-ease) both
 .summary-result { white-space: pre-wrap; overflow-wrap: anywhere; }
 .summary p { margin-top: 12px; overflow-wrap: anywhere; }
 .story-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.story-actions > .button { flex: 0 0 auto; inline-size: max-content; white-space: nowrap; }
 
 .journey-count { margin-top: 12px; }
 #year-groups { display: grid; gap: 20px; margin-top: 28px; }

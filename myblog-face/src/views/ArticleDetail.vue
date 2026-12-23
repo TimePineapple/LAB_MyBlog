@@ -5,6 +5,7 @@ import { deleteArticle, getArticle } from '../api/articles.js'
 import { articleDate, articleTitleTransition, coverArticle, followArticleLink, useReducedMotion } from '../articlePresentation.js'
 import ConfirmDelete from '../components/ConfirmDelete.vue'
 import ArticleAiPanel from '../components/ArticleAiPanel.vue'
+import ArticleRagPanel from '../components/ArticleRagPanel.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -81,6 +82,7 @@ async function remove() {
     <template v-else>
       <div class="story-body">{{ article.content }}</div>
       <ArticleAiPanel :article-id="id" :disabled="removing" />
+      <ArticleRagPanel :article-id="id" :disabled="removing" />
 
       <div class="story-actions">
         <RouterLink v-if="!removing" class="button" :to="{ name: 'article-edit', params: { id } }">编辑文章</RouterLink>
